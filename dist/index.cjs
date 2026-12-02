@@ -298,8 +298,14 @@ function isAbsoluteExecutable(value) {
   return path.isAbsolute(text) || WINDOWS_ABSOLUTE_RE.test(text) || text.startsWith('\\\\');
 }
 
+function stripTrailingDotsAndSpaces(value) {
+  let end = value.length;
+  while (end > 0 && (value[end - 1] === '.' || value[end - 1] === ' ')) end -= 1;
+  return value.slice(0, end);
+}
+
 function windowsPolicyBasename(name) {
-  return String(name).split(':')[0].replace(/[. ]+$/, '');
+  return stripTrailingDotsAndSpaces(String(name).split(':')[0]);
 }
 
 function canonicalExecutableName(name) {

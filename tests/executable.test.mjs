@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { performance } from 'node:perf_hooks';
 import { validateInvocation, auditArgv, CODES } from '../src/index.mjs';
 import { toolPath, codesFromReport, codesFromFindings, hasCode, makeTempDir } from './helpers.mjs';
 
@@ -440,4 +441,12 @@ test('Object.prototype invocation options cannot satisfy or weaken policy', () =
     delete Object.prototype.allowExecutables;
     delete Object.prototype.allowDangerousFlags;
   }
+});
+
+test('executable policy scan handles a long internal space run quickly', () => {
+  const command = 'tool' + ' '.repeat(50000) + 'x';
+  const started = performance.now();
+  auditArgv(command, []);
+  const elapsed = performance.now() - started;
+  assert.ok(elapsed < 1000, `audit took ${elapsed.toFixed(0)} ms`);
 });
